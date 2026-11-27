@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -9,6 +10,7 @@ namespace minutnik;
 public partial class MainWindow : Window
 {
     private readonly DispatcherTimer _timer;
+    private readonly List<string> _history = new();
     private TimeSpan _workDuration = TimeSpan.FromMinutes(25);
     private TimeSpan _breakDuration = TimeSpan.FromMinutes(5);
     private TimeSpan _remainingTime = TimeSpan.FromMinutes(25);
@@ -41,6 +43,8 @@ public partial class MainWindow : Window
             if (_isWorkPhase)
             {
                 _cycles++;
+                _history.Add($"{DateTime.Now:HH:mm} — cykl {_cycles}");
+                HistoryList.ItemsSource = _history.ToArray();
                 _isWorkPhase = false;
                 _remainingTime = _breakDuration;
             }
