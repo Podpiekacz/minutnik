@@ -39,3 +39,35 @@ Specyfikacja spisana po fakcie na podstawie pamięci oraz uruchomionej aplikacji
 - Czy pola czasu powinny przyjmować wyłącznie liczby całkowite, czy również ułamki minut, oraz czy akceptować zarówno kropkę (`25.5`), jak i przecinek (`25,5`) niezależnie od ustawień regionalnych systemu?
 - Jaki powinien być maksymalny dopuszczalny czas w minutach i czy powyżej 59 minut zegar ma dalej wyświetlać `mm:ss` (np. `120:00`), czy przechodzić na format z godzinami?
 - Czy historia cykli i własne ustawienia długości powinny być zapisywane pomiędzy uruchomieniami aplikacji?
+
+## Porównanie z siedmioma zasadami z lekcji o minutniku
+
+Po zajrzeniu do siedmiu zasad z lekcji 3a (Budowa 1) wynik odtworzenia z pamięci i z uruchomionej aplikacji wygląda następująco: **udało się odtworzyć 5 z 7 zasad w całości oraz połowę szóstej**.
+
+### Które zasady udało się odtworzyć
+
+1. **Praca 25 minut, przerwa 5 minut, obie wartości do zmiany w oknie** — odtworzone (widać od razu po uruchomieniu).
+2. **Jeden przycisk start i pauza, drugi reset** — odtworzone.
+3. **Widoczny licznik skończonych cykli** — odtworzone.
+4. **Po skończonej pracy przerwa startuje sama** — odtworzone.
+5. **Czas pokazywany jako `mm:ss`** — odtworzone.
+6. **Interfejs po polsku** *(pierwsza część zasady 6)* — odtworzone.
+
+### Czego nie udało się odtworzyć z samego programu
+
+- **Nazwy w kodzie po angielsku** *(druga część zasady 6)* — tego nie widać w uruchomionym oknie, można to sprawdzić dopiero po otwarciu kodu źródłowego.
+- **Żadnych dodatkowych bibliotek** *(zasada 7)* — również niewidoczne dla użytkownika uruchamiającego aplikację, wymaga zajrzenia do `minutnik.csproj`.
+- *(Dodatkowa uwaga techniczna spoza siedmiu zasad z promptu: cała logika wprost w `MainWindow.axaml.cs`, bez osobnych klas pośredniczących — także widoczna dopiero w kodzie.)*
+
+### Co program robi w sytuacjach, o których żadna z siedmiu zasad nie mówiła
+
+Wszystkie poniższe zachowania są w kodzie, mimo że pierwotne siedem zasad o nich nie wspominało (poza listą historii dopisaną ręcznie w osobnym kroku):
+
+1. **Naciśnięcie „Reset” w środku przerwy (i w trakcie pracy):** `OnResetClick` zatrzymuje zegar, przełącza tryb z powrotem na „Tryb: Praca” i ustawia pełny czas pracy, ale **zostawia licznik skończonych cykli (`_cycles`) oraz historię bez zmian** — nie zeruje ich ani nie cofa.
+2. **Koniec przerwy:** po upływie przerwy zegar **zatrzymuje się** (`_timer.Stop()`), wraca do „Tryb: Praca” z pełnym czasem pracy i zmienia napis na „Start” — kolejny cykl pracy nie rusza sam.
+3. **Moment naliczenia cyklu:** licznik `_cycles` rośnie natychmiast po zakończeniu samej fazy **pracy** (zanim zacznie się przerwa), a nie dopiero po ukończeniu pełnej pary praca + przerwa.
+4. **Walidacja i zakres wpisywanych minut:** model sam dodał parsowanie ułamków przez `double.TryParse` zależne od `CultureInfo.CurrentCulture` (kropka vs przecinek), górny limit `999` minut, zaokrąglanie do pełnych sekund i czerwony komunikat błędu pod polami (`ValidationText`).
+5. **Zmiana czasu podczas odliczania vs na pauzie:** edycja pola długości na zatrzymanym zegarze w aktywnej fazie od razu zmienia wyświetlany czas; podczas działającego zegara nowa wartość zapisuje się w tle i zadziała dopiero przy kolejnej fazie albo po resecie.
+6. **Format czasu powyżej 59 minut:** `FormatTime` pokazuje łączną liczbę minut jako `mm:ss` (np. `120:00`), nie przechodzi na godziny.
+7. **Lista historii skończonych cykli (`HistoryList`):** element dodany ręcznie po zbudowaniu podstawowej wersji (w commicie `wlasna reka: historia cykli`), przechowywany wyłącznie w pamięci do zamknięcia okna.
+
